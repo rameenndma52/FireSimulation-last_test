@@ -1,0 +1,6 @@
+room_fire_no_sprinkler_3D_1_1.sf  20 1214.78 ! temp
+room_fire_no_sprinkler_3D_1_2.sf  0 0.102711 ! X_CO2
+room_fire_no_sprinkler_3D_1_3.sf  0 0.000547 ! X_CO
+room_fire_no_sprinkler_3D_1_4.sf  0 0.207559 ! X_O2
+room_fire_no_sprinkler_3D_1_5.sf  0 1.19525 ! rho_C
+room_fire_no_sprinkler_3D_1_6.sf  0 30 ! VIS_C

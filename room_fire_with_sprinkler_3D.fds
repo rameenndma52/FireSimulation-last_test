@@ -1,0 +1,83 @@
+&HEAD CHID='room_fire_with_sprinkler_3D', TITLE='4x4x3 m compartment fire - with sprinkler' /
+
+&MESH IJK=40,40,30, XB=0.0,4.0,0.0,4.0,0.0,3.0 /
+
+&TIME T_END=22.0 /
+
+&MISC TMPA=20. /
+
+&REAC FUEL='PROPANE', SOOT_YIELD=0.01, CO_YIELD=0.01 /
+
+! 1 m x 1 m propane burner; nominal HRR = 500 kW
+&SURF ID='BURNER', HRRPUA=500., RAMP_Q='fire_ramp' /
+&RAMP ID='fire_ramp', T=0.0, F=0.0 /
+&RAMP ID='fire_ramp', T=10.0, F=1.0 /
+
+! Burner support and burner surface
+&OBST XB=1.5,2.5,1.5,2.5,0.0,0.2 /
+&VENT XB=1.5,2.5,1.5,2.5,0.2,0.2, SURF_ID='BURNER' /
+
+! Door opening on XMIN wall
+&VENT XB=0.0,0.0,1.55,2.45,0.0,2.10, SURF_ID='OPEN' /
+
+! Sprinkler water spray: activated by the thermal link
+&SPEC ID='WATER VAPOR' /
+&PART ID='water_drops', SPEC_ID='WATER VAPOR',
+      QUANTITIES(1)='PARTICLE DIAMETER',
+      DIAMETER=1000., SAMPLING_FACTOR=1 /
+
+! Smokeview draws the sprinkler differently before/after activation
+&PROP ID='test_sprinkler',
+      QUANTITY='SPRINKLER LINK TEMPERATURE',
+      SMOKEVIEW_ID='sprinkler_upright',
+      RTI=50.,
+      ACTIVATION_TEMPERATURE=68.,
+      PART_ID='water_drops',
+      FLOW_RATE=80.,
+      PARTICLE_VELOCITY=5.,
+      SPRAY_ANGLE=45.,55. /
+
+&DEVC ID='Sprinkler_1', XYZ=2.0,2.0,2.85,
+      PROP_ID='test_sprinkler' /
+
+! =====================================================
+! IDENTICAL 3D SLICE OUTPUTS IN BOTH CASES
+! Full room volume: x=0..4, y=0..4, z=0..3 m
+! =====================================================
+
+&SLCF XB=0.0,4.0,0.0,4.0,0.0,3.0, QUANTITY='TEMPERATURE' /
+
+&SLCF XB=0.0,4.0,0.0,4.0,0.0,3.0,
+      QUANTITY='VOLUME FRACTION', SPEC_ID='CARBON DIOXIDE' /
+
+&SLCF XB=0.0,4.0,0.0,4.0,0.0,3.0,
+      QUANTITY='VOLUME FRACTION', SPEC_ID='CARBON MONOXIDE' /
+
+&SLCF XB=0.0,4.0,0.0,4.0,0.0,3.0,
+      QUANTITY='VOLUME FRACTION', SPEC_ID='OXYGEN' /
+
+&SLCF XB=0.0,4.0,0.0,4.0,0.0,3.0,
+      QUANTITY='DENSITY', SPEC_ID='SOOT' /
+
+&SLCF XB=0.0,4.0,0.0,4.0,0.0,3.0,
+      QUANTITY='VISIBILITY' /
+
+! Same wall/floor/ceiling surface-temperature output in both cases
+&BNDF QUANTITY='WALL TEMPERATURE' /
+
+! Same point measurements and sprinkler activation counter in both cases
+&DEVC ID='Ceiling_Temperature', XYZ=2.0,2.0,2.7,
+      QUANTITY='TEMPERATURE' /
+&DEVC ID='Upper_Region_Temperature', XYZ=2.0,2.0,2.4,
+      QUANTITY='TEMPERATURE' /
+&DEVC ID='Lower_Region_Temperature', XYZ=2.0,2.0,1.0,
+      QUANTITY='TEMPERATURE' /
+
+! Returns 0 in the no-sprinkler case and counts activated sprinklers
+&DEVC ID='Activated_Sprinkler_Count', XYZ=0.1,0.1,0.1,
+      QUANTITY='ACTUATED SPRINKLERS' /
+
+! DT_SL3D controls how often 3D slice volumes are written
+&DUMP DT_DEVC=0.5, DT_HRR=0.5, DT_SL3D=1.0 /
+
+&TAIL /
